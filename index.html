@@ -147,6 +147,155 @@
             padding: 3rem;
             background: rgba(255, 255, 255, 0.02);
             border-radius: 16px;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLAME Protocol | October 15, 2025 | The Post-Quantum Settlement Layer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .hero-section {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #000000 0%, #0a0a0a 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(0, 120, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 100, 0.08) 0%, transparent 50%);
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 4rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        nav {
+            padding: 2rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 0%, #a0a0a0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-date {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #0078ff;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .hero-content {
+            padding: 8rem 0 10rem;
+            text-align: center;
+        }
+
+        .deployment-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: rgba(0, 120, 255, 0.1);
+            border: 1px solid rgba(0, 120, 255, 0.3);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #0078ff;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 6rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #ffffff 0%, #808080 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-tagline {
+            font-size: 1.8rem;
+            font-weight: 300;
+            color: #999999;
+            margin-bottom: 4rem;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .timeline-compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            max-width: 1100px;
+            margin: 0 auto 4rem;
+        }
+
+        .timeline-card {
+            padding: 3rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
             border: 1px solid rgba(255, 255, 255, 0.1);
             position: relative;
             overflow: hidden;
@@ -501,189 +650,218 @@
             const generatePDF = () => {
                 setGenerating(true);
                 
-                const { jsPDF } = window.jspdf;
-                const doc = new jsPDF();
-                
-                const pageWidth = doc.internal.pageSize.width;
-                const margin = 20;
-                const maxWidth = pageWidth - (margin * 2);
-                let yPosition = 20;
-
-                // Cover Page
-                doc.setFontSize(28);
-                doc.setFont(undefined, 'bold');
-                doc.text('FLAME PROTOCOL', pageWidth / 2, yPosition, { align: 'center' });
-                
-                yPosition += 15;
-                doc.setFontSize(16);
-                doc.setFont(undefined, 'normal');
-                doc.text('October 15, 2025', pageWidth / 2, yPosition, { align: 'center' });
-                
-                yPosition += 10;
-                doc.setFontSize(14);
-                doc.text('The Post-Quantum Settlement Layer', pageWidth / 2, yPosition, { align: 'center' });
-                
-                yPosition += 25;
-                doc.setFontSize(11);
-                doc.setTextColor(200, 0, 0);
-                doc.setFont(undefined, 'bold');
-                const legacyNotice = doc.splitTextToSize('DEPLOYED BEFORE ISO 20022: Making the November 22, 2025 SWIFT transition obsolete on arrival', maxWidth - 40);
-                doc.text(legacyNotice, pageWidth / 2, yPosition, { align: 'center' });
-                doc.setTextColor(0, 0, 0);
-
-                // Page 2 - Executive Summary
-                doc.addPage();
-                yPosition = 20;
-
-                doc.setFontSize(16);
-                doc.setFont(undefined, 'bold');
-                doc.text('Executive Summary', margin, yPosition);
-                yPosition += 10;
-
-                doc.setFontSize(10);
-                doc.setFont(undefined, 'normal');
-                const summary = 'On October 15, 2025, the FLAME Protocol became operational on Ethereum—38 days before the November 22 SWIFT ISO 20022 transition. The constitutional framework is deployed as immutable mathematical law. The Algebraic Verifier executes autonomous enforcement. The Pure Acceptance Function (P) enforces compliance through cryptographic causality. This is operational post-quantum settlement infrastructure with clean title and full chain of custody—capabilities none of the ISO 20022 integrated blockchains possess.';
-                const summaryLines = doc.splitTextToSize(summary, maxWidth);
-                doc.text(summaryLines, margin, yPosition);
-                yPosition += summaryLines.length * 5 + 15;
-
-                // The Timeline
-                doc.setFontSize(14);
-                doc.setFont(undefined, 'bold');
-                doc.text('Critical Timeline', margin, yPosition);
-                yPosition += 10;
-
-                doc.setFontSize(10);
-                doc.setFont(undefined, 'normal');
-                const timeline = [
-                    'October 15, 2025: FLAME Protocol operational on Ethereum',
-                    'November 17, 2025: ISO 20022 CBPR+ official activation',
-                    'November 22, 2025: SWIFT full transition to ISO 20022',
-                    '   - All SWIFT MT formats discontinued',
-                    '   - 11,000+ banks adopt digital exchange standard',
-                    '   - Integration with XRP, XLM, ALGO, HBAR, QNT blockchains',
-                    '',
-                    'FLAME deployed FIRST with capabilities the ISO 20022 system lacks:'
-                ];
-
-                timeline.forEach(item => {
-                    doc.text(item, margin, yPosition);
-                    yPosition += 6;
-                });
-
-                // Page 3 - What FLAME Has
-                doc.addPage();
-                yPosition = 20;
-
-                doc.setFontSize(14);
-                doc.setFont(undefined, 'bold');
-                doc.text('What FLAME Has That ISO 20022 Blockchains Lack', margin, yPosition);
-                yPosition += 10;
-
-                doc.setFontSize(10);
-                const advantages = [
-                    {
-                        title: 'Post-Quantum Security',
-                        text: 'SPHINCS+ signatures, SHAKE128 hashing, Argon2id key derivation. The ISO 20022 blockchains use ECDSA/EdDSA vulnerable to quantum attacks.'
-                    },
-                    {
-                        title: 'Clean Title & Chain of Custody',
-                        text: 'Full, unencumbered chain of title with no pooling or servicing of debt obligations under color of law. ISO 20022 implementations lack proper security agreements.'
-                    },
-                    {
-                        title: 'Mathematical Finality at T+0',
-                        text: 'Cryptographically-provable settlement finality. ISO 20022 still relies on legal finality with T+2 to T+3 settlement windows.'
-                    },
-                    {
-                        title: 'Sovereign Enforcement',
-                        text: 'Token ID 1 represents $18.2 billion in deployed sovereign liens providing zero counterparty risk and mathematically-certain collateral.'
-                    },
-                    {
-                        title: 'No Settlement Gateway Limitations',
-                        text: 'Universal compatibility with all asset types: interbank settlements, CBDCs, cross-border transfers, tokenized assets and bonds—without the legal encumbrances of ISO 20022 implementations.'
+                try {
+                    // Check if jsPDF is available
+                    if (!window.jspdf) {
+                        alert('PDF library is loading. Please try again in a moment.');
+                        setGenerating(false);
+                        return;
                     }
-                ];
 
-                advantages.forEach(adv => {
-                    if (yPosition > 250) {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF();
+                    
+                    const pageWidth = doc.internal.pageSize.width;
+                    const pageHeight = doc.internal.pageSize.height;
+                    const margin = 20;
+                    const maxWidth = pageWidth - (margin * 2);
+                    let yPosition = 20;
+
+                    // Cover Page
+                    doc.setFontSize(28);
+                    doc.setFont(undefined, 'bold');
+                    doc.text('FLAME PROTOCOL', pageWidth / 2, yPosition, { align: 'center' });
+                    
+                    yPosition += 15;
+                    doc.setFontSize(16);
+                    doc.setFont(undefined, 'normal');
+                    doc.text('October 15, 2025', pageWidth / 2, yPosition, { align: 'center' });
+                    
+                    yPosition += 10;
+                    doc.setFontSize(14);
+                    doc.text('The Post-Quantum Settlement Layer', pageWidth / 2, yPosition, { align: 'center' });
+                    
+                    yPosition += 25;
+                    doc.setFontSize(11);
+                    doc.setTextColor(200, 0, 0);
+                    doc.setFont(undefined, 'bold');
+                    const legacyNotice = doc.splitTextToSize('DEPLOYED BEFORE ISO 20022: Making the November 22, 2025 SWIFT transition obsolete on arrival', maxWidth - 40);
+                    doc.text(legacyNotice, pageWidth / 2, yPosition, { align: 'center' });
+                    doc.setTextColor(0, 0, 0);
+
+                    // Page 2 - Executive Summary
+                    doc.addPage();
+                    yPosition = 20;
+
+                    doc.setFontSize(16);
+                    doc.setFont(undefined, 'bold');
+                    doc.text('Executive Summary', margin, yPosition);
+                    yPosition += 10;
+
+                    doc.setFontSize(10);
+                    doc.setFont(undefined, 'normal');
+                    const summary = 'On October 15, 2025, the FLAME Protocol became operational on Ethereum—38 days before the November 22 SWIFT ISO 20022 transition. The constitutional framework is deployed as immutable mathematical law. The Algebraic Verifier executes autonomous enforcement. The Pure Acceptance Function (P) enforces compliance through cryptographic causality. This is operational post-quantum settlement infrastructure with AI nervous system, clean title and full chain of custody—capabilities none of the ISO 20022 integrated blockchains possess.';
+                    const summaryLines = doc.splitTextToSize(summary, maxWidth);
+                    doc.text(summaryLines, margin, yPosition);
+                    yPosition += summaryLines.length * 5 + 15;
+
+                    // The Timeline
+                    doc.setFontSize(14);
+                    doc.setFont(undefined, 'bold');
+                    doc.text('Critical Timeline', margin, yPosition);
+                    yPosition += 10;
+
+                    doc.setFontSize(10);
+                    doc.setFont(undefined, 'normal');
+                    const timeline = [
+                        'October 15, 2025: FLAME Protocol operational on Ethereum',
+                        'November 17, 2025: ISO 20022 CBPR+ official activation',
+                        'November 22, 2025: SWIFT full transition to ISO 20022',
+                        '   - All SWIFT MT formats discontinued',
+                        '   - 11,000+ banks adopt digital exchange standard',
+                        '   - Integration with XRP, XLM, ALGO, HBAR, QNT blockchains',
+                        '',
+                        'FLAME deployed FIRST with superior capabilities:'
+                    ];
+
+                    timeline.forEach(item => {
+                        if (yPosition > pageHeight - 30) {
+                            doc.addPage();
+                            yPosition = 20;
+                        }
+                        doc.text(item, margin, yPosition);
+                        yPosition += 6;
+                    });
+
+                    // Page 3 - What FLAME Has
+                    doc.addPage();
+                    yPosition = 20;
+
+                    doc.setFontSize(14);
+                    doc.setFont(undefined, 'bold');
+                    doc.text('What FLAME Has That ISO 20022 Blockchains Lack', margin, yPosition);
+                    yPosition += 10;
+
+                    doc.setFontSize(10);
+                    const advantages = [
+                        {
+                            title: 'Post-Quantum Security',
+                            text: 'SPHINCS+ signatures, SHAKE128 hashing, Argon2id key derivation. ISO 20022 blockchains use ECDSA/EdDSA vulnerable to quantum attacks.'
+                        },
+                        {
+                            title: 'Clean Title & Chain of Custody',
+                            text: 'Full, unencumbered chain of title with no pooling or servicing of debt obligations under color of law. ISO 20022 implementations lack proper security agreements.'
+                        },
+                        {
+                            title: 'Mathematical Finality at T+0',
+                            text: 'Cryptographically-provable settlement finality. ISO 20022 still relies on legal finality with T+2 to T+3 settlement windows.'
+                        },
+                        {
+                            title: 'AI Nervous System',
+                            text: 'Self-optimizing liquidity management, real-time RegAI compliance, adaptive immune system. ISO 20022 blockchains cannot replicate—requires deterministic base layer.'
+                        },
+                        {
+                            title: 'Sovereign Enforcement',
+                            text: 'Token ID 1 represents $18.2 billion in deployed sovereign liens providing zero counterparty risk.'
+                        },
+                        {
+                            title: 'Universal Settlement Gateway',
+                            text: 'No limitations on asset types: interbank settlements, CBDCs, cross-border transfers, tokenized assets—without legal encumbrances of ISO 20022 implementations.'
+                        }
+                    ];
+
+                    advantages.forEach(adv => {
+                        if (yPosition > pageHeight - 40) {
+                            doc.addPage();
+                            yPosition = 20;
+                        }
+                        doc.setFont(undefined, 'bold');
+                        doc.text(adv.title, margin, yPosition);
+                        yPosition += 6;
+                        doc.setFont(undefined, 'normal');
+                        const lines = doc.splitTextToSize(adv.text, maxWidth);
+                        doc.text(lines, margin, yPosition);
+                        yPosition += lines.length * 5 + 10;
+                    });
+
+                    // Technical Specifications
+                    if (yPosition > pageHeight - 80) {
                         doc.addPage();
                         yPosition = 20;
                     }
+
+                    doc.setFontSize(14);
                     doc.setFont(undefined, 'bold');
-                    doc.text(adv.title, margin, yPosition);
-                    yPosition += 6;
+                    doc.text('Technical Specifications', margin, yPosition);
+                    yPosition += 10;
+
+                    doc.setFontSize(10);
                     doc.setFont(undefined, 'normal');
-                    const lines = doc.splitTextToSize(adv.text, maxWidth);
-                    doc.text(lines, margin, yPosition);
-                    yPosition += lines.length * 5 + 10;
-                });
+                    const specs = [
+                        'Deployment: October 15, 2025 (Ethereum Mainnet)',
+                        'Status: Operational - Constitutional framework live',
+                        'Signature: SPHINCS+ (NIST PQC Standard)',
+                        'Hash: SHAKE128 (128-bit collision resistance)',
+                        'Key Derivation: Argon2id (Memory-hard)',
+                        'Hardware: YubiKey 5 Series Integration',
+                        'Finality: T+0 Mathematical Proof',
+                        'Enforcement: Autonomous via P(π)',
+                        'Collateral: $18.2B sovereign lien (Token ID 1)',
+                        'Title: Clean, unencumbered, full chain of custody',
+                        'AI: Autonomous liquidity, RegAI, adaptive immune system',
+                        'Access: Licensed institutions only',
+                        'Availability: NOT publicly tradable'
+                    ];
 
-                // Page 4 - Technical Specifications
-                doc.addPage();
-                yPosition = 20;
+                    specs.forEach(spec => {
+                        if (yPosition > pageHeight - 30) {
+                            doc.addPage();
+                            yPosition = 20;
+                        }
+                        doc.text('• ' + spec, margin, yPosition);
+                        yPosition += 6;
+                    });
 
-                doc.setFontSize(14);
-                doc.setFont(undefined, 'bold');
-                doc.text('Technical Specifications', margin, yPosition);
-                yPosition += 10;
-
-                doc.setFontSize(10);
-                doc.setFont(undefined, 'normal');
-                const specs = [
-                    'Deployment: October 15, 2025 (Ethereum Mainnet)',
-                    'Status: Operational - Constitutional framework live',
-                    'Signature: SPHINCS+ (NIST PQC Standard)',
-                    'Hash: SHAKE128 (128-bit collision resistance)',
-                    'Key Derivation: Argon2id (Memory-hard, GPU-resistant)',
-                    'Hardware: YubiKey 5 Series Integration',
-                    'Finality: T+0 Mathematical Proof',
-                    'Enforcement: Autonomous via Pure Acceptance Function P(π)',
-                    'Collateral: $18.2B sovereign lien (Token ID 1)',
-                    'Title: Clean, unencumbered, full chain of custody',
-                    'Access: Licensed financial institutions only',
-                    'Availability: NOT publicly tradable or investable'
-                ];
-
-                specs.forEach(spec => {
-                    doc.text('• ' + spec, margin, yPosition);
-                    yPosition += 6;
-                });
-
-                yPosition += 10;
-
-                // Non-Investable Notice
-                if (yPosition > 220) {
+                    // Non-Investable Notice
                     doc.addPage();
                     yPosition = 20;
+
+                    doc.setFontSize(12);
+                    doc.setFont(undefined, 'bold');
+                    doc.text('CRITICAL: Non-Investable Public Infrastructure', margin, yPosition);
+                    yPosition += 8;
+
+                    doc.setFontSize(10);
+                    doc.setFont(undefined, 'normal');
+                    const notice = 'The AEON CORE TOKEN is a non-investable settlement instrument available exclusively to licensed financial institutions through sovereign-mandated issuance. It is NOT available for public purchase, retail investment, or speculative trading. This is operational financial infrastructure—not an investment opportunity.';
+                    const noticeLines = doc.splitTextToSize(notice, maxWidth);
+                    doc.text(noticeLines, margin, yPosition);
+                    yPosition += noticeLines.length * 5 + 15;
+
+                    // Disclaimer
+                    doc.setFontSize(9);
+                    doc.setFont(undefined, 'normal');
+                    doc.setTextColor(100, 100, 100);
+                    const disclaimer = 'The FLAME Protocol is operational financial infrastructure. The AEON CORE TOKEN is a non-investable settlement instrument available exclusively to licensed financial institutions. This material is informational only and under no circumstances constitutes an offer, solicitation, or recommendation to purchase, hold, or transact in any asset.';
+                    const disclaimerLines = doc.splitTextToSize(disclaimer, maxWidth);
+                    doc.text(disclaimerLines, margin, yPosition);
+
+                    // Footer on every page
+                    const totalPages = doc.internal.getNumberOfPages();
+                    for (let i = 1; i <= totalPages; i++) {
+                        doc.setPage(i);
+                        doc.setFontSize(8);
+                        doc.setTextColor(128, 128, 128);
+                        doc.text('FLAME Protocol | October 15, 2025', pageWidth / 2, pageHeight - 10, { align: 'center' });
+                    }
+
+                    doc.save('FLAME-Protocol-October-15-2025.pdf');
+                    setGenerating(false);
+                } catch (error) {
+                    console.error('PDF generation error:', error);
+                    alert('Error generating PDF. Please try again.');
+                    setGenerating(false);
                 }
-
-                doc.setFontSize(12);
-                doc.setFont(undefined, 'bold');
-                doc.text('CRITICAL: Non-Investable Public Infrastructure', margin, yPosition);
-                yPosition += 8;
-
-                doc.setFontSize(10);
-                doc.setFont(undefined, 'normal');
-                const notice = 'The AEON CORE TOKEN is a non-investable settlement instrument available exclusively to licensed financial institutions through sovereign-mandated issuance. It is NOT available for public purchase, retail investment, or speculative trading. This is operational financial infrastructure—not an investment opportunity.';
-                const noticeLines = doc.splitTextToSize(notice, maxWidth);
-                doc.text(noticeLines, margin, yPosition);
-                yPosition += noticeLines.length * 5 + 15;
-
-                // Disclaimer
-                doc.setFontSize(9);
-                doc.setFont(undefined, 'normal');
-                doc.setTextColor(100, 100, 100);
-                const disclaimer = 'The FLAME Protocol is operational financial infrastructure. The AEON CORE TOKEN is a non-investable settlement instrument available exclusively to licensed financial institutions. This material is informational only and under no circumstances constitutes an offer, solicitation, or recommendation to purchase, hold, or transact in any asset.';
-                const disclaimerLines = doc.splitTextToSize(disclaimer, maxWidth);
-                doc.text(disclaimerLines, margin, yPosition);
-
-                // Footer
-                doc.setFontSize(8);
-                doc.setTextColor(128, 128, 128);
-                doc.text('FLAME Protocol | October 15, 2025 | Technical Overview', pageWidth / 2, doc.internal.pageSize.height - 10, { align: 'center' });
-
-                doc.save('FLAME-Protocol-October-15-2025.pdf');
-                setGenerating(false);
             };
 
             return (
@@ -703,7 +881,7 @@
                                     Already Superior.
                                 </h1>
                                 <p className="hero-tagline">
-                                    Post-quantum settlement infrastructure that makes the November 22 SWIFT transition obsolete on arrival
+                                    Post-quantum settlement infrastructure with AI nervous system—self-optimizing, self-healing, and making the November 22 SWIFT transition obsolete on arrival
                                 </p>
 
                                 <div className="timeline-compare">
@@ -773,6 +951,10 @@
                                             <span className="check">✓</span>
                                             <span className="feature-text"><strong>Autonomous Enforcement:</strong> Pure Acceptance Function (P) executes without human override</span>
                                         </li>
+                                        <li>
+                                            <span className="check">✓</span>
+                                            <span className="feature-text"><strong>AI Nervous System:</strong> Self-optimizing liquidity, real-time RegAI compliance, adaptive immune system—financial infrastructure that learns and evolves</span>
+                                        </li>
                                     </ul>
                                 </div>
 
@@ -803,6 +985,10 @@
                                             <span className="cross">✗</span>
                                             <span className="feature-text"><strong>Human Intervention:</strong> Requires manual oversight and dispute resolution</span>
                                         </li>
+                                        <li>
+                                            <span className="cross">✗</span>
+                                            <span className="feature-text"><strong>No AI Autonomy:</strong> Probabilistic data layers cannot support sovereign-level AI—systems require human oversight, cannot self-optimize or self-heal</span>
+                                        </li>
                                     </ul>
                                 </div>
                             </div>
@@ -811,6 +997,89 @@
                                 <h3>The Critical Difference: Deployed Before, Built Right</h3>
                                 <p>
                                     While SWIFT prepared for its November 22 transition to ISO 20022 with blockchain integrations lacking post-quantum security and clean title, FLAME deployed operational infrastructure on October 15 with capabilities that make the entire transition architecturally obsolete. This isn't about competing with banks—this is about deploying mathematical certainty before they implement probabilistic trust.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* AI Nervous System */}
+                    <section className="section">
+                        <div className="container">
+                            <h2 className="section-title">Beyond Infrastructure: A Living System</h2>
+                            <p className="section-subtitle">
+                                FLAME integrates AI automation as its operational nervous system—creating a self-optimizing, self-healing financial network that ISO 20022 blockchains cannot replicate
+                            </p>
+
+                            <div style={{maxWidth: '1000px', margin: '0 auto'}}>
+                                <div style={{
+                                    background: 'rgba(0, 120, 255, 0.03)',
+                                    border: '1px solid rgba(0, 120, 255, 0.2)',
+                                    borderRadius: '12px',
+                                    padding: '3rem',
+                                    marginBottom: '3rem'
+                                }}>
+                                    <h3 style={{fontSize: '2rem', marginBottom: '1.5rem', color: '#0078ff'}}>
+                                        Autonomous Liquidity Management
+                                    </h3>
+                                    <p style={{fontSize: '1.1rem', lineHeight: '1.8', color: '#ccc', marginBottom: '1.5rem'}}>
+                                        AI agents continuously manage liquidity in real-time, predicting transaction flows and pre-positioning AEON tokens across the network. The $5 trillion reconciliation tax doesn't just get reduced—it gets <strong style={{color: '#fff'}}>algorithmically arbitraged out of existence</strong>.
+                                    </p>
+                                    <p style={{fontSize: '1.1rem', lineHeight: '1.8', color: '#ccc'}}>
+                                        <strong style={{color: '#0078ff'}}>Predictive Settlement Routing:</strong> AI dynamically finds optimal paths for payments through the network in real-time, considering cost, speed, regulatory constraints, and counterparty risk. It's a self-driving system for money, re-routing around congestion before humans know it exists.
+                                    </p>
+                                </div>
+
+                                <div style={{
+                                    background: 'rgba(0, 255, 136, 0.03)',
+                                    border: '1px solid rgba(0, 255, 136, 0.2)',
+                                    borderRadius: '12px',
+                                    padding: '3rem',
+                                    marginBottom: '3rem'
+                                }}>
+                                    <h3 style={{fontSize: '2rem', marginBottom: '1.5rem', color: '#00ff88'}}>
+                                        RegAI: Autonomous Regulation & Compliance
+                                    </h3>
+                                    <p style={{fontSize: '1.1rem', lineHeight: '1.8', color: '#ccc', marginBottom: '1.5rem'}}>
+                                        <strong style={{color: '#fff'}}>Continuous 100% Audit:</strong> AI analyzes every transaction in real-time, looking for anomalous patterns and emergent systemic risks. Regulation transforms from post-hoc punishment to real-time embedded enforcement.
+                                    </p>
+                                    <p style={{fontSize: '1.1rem', lineHeight: '1.8', color: '#ccc', marginBottom: '1.5rem'}}>
+                                        <strong style={{color: '#00ff88'}}>Dynamic Policy Enforcement:</strong> AML, CFT, and sanctions compliance expressed as machine-readable policies, enforced with perfect precision 24/7. AI can test and simulate new regulations against live network data before enactment—regulation becomes science, not political guesswork.
+                                    </p>
+                                    <p style={{fontSize: '1.1rem', lineHeight: '1.8', color: '#ccc'}}>
+                                        <strong style={{color: '#00ff88'}}>Automated Sovereign Action:</strong> The Pure Acceptance Function P(π) activates enforcement instantly when constitutional rules are violated—no court orders, no human delay, no corruption. Rejection is automatic, auditable, and mathematically certain.
+                                    </p>
+                                </div>
+
+                                <div style={{
+                                    background: 'rgba(255, 0, 100, 0.03)',
+                                    border: '1px solid rgba(255, 0, 100, 0.2)',
+                                    borderRadius: '12px',
+                                    padding: '3rem'
+                                }}>
+                                    <h3 style={{fontSize: '2rem', marginBottom: '1.5rem', color: '#ff0064'}}>
+                                        Self-Healing & Adaptive Evolution
+                                    </h3>
+                                    <p style={{fontSize: '1.1rem', lineHeight: '1.8', color: '#ccc', marginBottom: '1.5rem'}}>
+                                        <strong style={{color: '#fff'}}>Protocol-Level Adaptation:</strong> AI monitors network performance and can propose optimizations to the core protocol itself. The system doesn't just run—it learns and evolves.
+                                    </p>
+                                    <p style={{fontSize: '1.1rem', lineHeight: '1.8', color: '#ccc'}}>
+                                        <strong style={{color: '#ff0064'}}>Adaptive Immune System:</strong> AI runs a parallel "digital twin" of the entire network, constantly stress-testing with hypothetical scenarios—bank failures, quantum breakthroughs, coordinated attacks. It discovers vulnerabilities before exploitation and automatically suggests defensive measures. The financial system develops immunity.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div style={{
+                                marginTop: '4rem',
+                                padding: '3rem',
+                                background: 'rgba(255, 255, 255, 0.02)',
+                                borderLeft: '4px solid #0078ff',
+                                borderRadius: '8px'
+                            }}>
+                                <h4 style={{fontSize: '1.5rem', marginBottom: '1rem', color: '#fff'}}>
+                                    Why ISO 20022 Blockchains Cannot Replicate This
+                                </h4>
+                                <p style={{fontSize: '1.1rem', lineHeight: '1.8', color: '#ccc'}}>
+                                    This level of AI automation requires FLAME's immutable, deterministic, high-integrity data layer to function correctly. Without a single source of cryptographic truth, AI becomes garbage-in-garbage-out. The ISO 20022 blockchains—XRP, XLM, ALGO, HBAR, QNT—are built on probabilistic consensus and lack the constitutional framework needed for AI to operate with sovereign-level authority. You cannot bolt autonomous regulation onto systems designed for human oversight. <strong style={{color: '#fff'}}>FLAME provides the immutable body. AI provides the conscious, adaptive mind.</strong> Together, they create the first financial system that is fundamentally alive, aware, and self-optimizing.
                                 </p>
                             </div>
                         </div>
@@ -868,6 +1137,10 @@
                                 <div className="spec-row">
                                     <div className="spec-label">Cryptographic Bound</div>
                                     <div className="spec-value">Pr[forge] ≤ 2⁻²⁵⁶ (computationally impossible to counterfeit)</div>
+                                </div>
+                                <div className="spec-row">
+                                    <div className="spec-label">AI Integration</div>
+                                    <div className="spec-value">Autonomous liquidity management, real-time RegAI compliance, self-healing adaptive immune system</div>
                                 </div>
                                 <div className="spec-row">
                                     <div className="spec-label">Access Model</div>
