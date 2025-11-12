@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLAME Protocol | October 15, 2025 | The Post-Quantum Settlement Layer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .hero-section {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #000000 0%, #0a0a0a 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 20%, rgba(0, 120, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 0, 100, 0.08) 0%, transparent 50%);
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 4rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        nav {
+            padding: 2rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 0%, #a0a0a0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-date {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #0078ff;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .hero-content {
+            padding: 8rem 0 10rem;
+            text-align: center;
+        }
+
+        .deployment-badge {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: rgba(0, 120, 255, 0.1);
+            border: 1px solid rgba(0, 120, 255, 0.3);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: #0078ff;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 6rem;
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #ffffff 0%, #808080 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-tagline {
+            font-size: 1.8rem;
+            font-weight: 300;
+            color: #999999;
+            margin-bottom: 4rem;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .timeline-compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            max-width: 1100px;
+            margin: 0 auto 4rem;
+        }
+
+        .timeline-card {
+            padding: 3rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timeline-card.flame {
+            border-color: #0078ff;
+            background: rgba(0, 120, 255, 0.05);
+        }
+
+        .timeline-card.legacy {
+            border-color: rgba(255, 0, 0, 0.3);
+            background: rgba(255, 0, 0, 0.02);
+        }
+
+        .timeline-date {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .timeline-card.flame .timeline-date {
+            color: #0078ff;
+        }
+
+        .timeline-card.legacy .timeline-date {
+            color: #ff3366;
+        }
+
+        .timeline-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #ffffff;
+        }
+
+        .timeline-desc {
+            font-size: 0.95rem;
+            color: #999;
+            line-height: 1.7;
+        }
+
+        .obsolete-stamp {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.4rem 1rem;
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.4);
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #ff3366;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 1.2rem 3rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.02em;
+        }
+
+        .btn-primary {
+            background: #0078ff;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: #0066dd;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(0, 120, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .section {
+            padding: 8rem 0;
+            position: relative;
+        }
+
+        .section-dark {
+            background: #0a0a0a;
+        }
+
+        .section-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            letter-spacing: -0.03em;
+        }
+
+        .section-subtitle {
+            font-size: 1.3rem;
+            color: #999;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 5rem;
+            line-height: 1.7;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .comparison-card {
+            padding: 3rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .comparison-card h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .icon {
+            font-size: 2rem;
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-list li {
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        .check {
+            color: #00ff88;
+            font-weight: 700;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .cross {
+            color: #ff3366;
+            font-weight: 700;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .feature-text {
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .feature-text strong {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .tech-specs {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 3rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .spec-row {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .spec-row:last-child {
+            border-bottom: none;
+        }
+
+        .spec-label {
+            font-weight: 600;
+            color: #0078ff;
+            font-size: 0.9rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .spec-value {
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .highlight-box {
+            background: rgba(0, 120, 255, 0.05);
+            border: 1px solid rgba(0, 120, 255, 0.2);
+            border-radius: 12px;
+            padding: 3rem;
+            margin: 4rem 0;
+        }
+
+        .highlight-box h3 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #0078ff;
+        }
+
+        .highlight-box p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #ccc;
+        }
+
+        .non-investable-notice {
+            background: rgba(255, 200, 0, 0.05);
+            border: 2px solid rgba(255, 200, 0, 0.3);
+            border-radius: 12px;
+            padding: 2.5rem 3rem;
+            margin: 4rem auto;
+            max-width: 900px;
+        }
+
+        .non-investable-notice h4 {
+            color: #ffc800;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .non-investable-notice p {
+            color: #ddd;
+            line-height: 1.8;
+        }
+
+        footer {
+            background: #000000;
+            padding: 4rem 0 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-content {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .footer-link {
+            color: #999;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .footer-link:hover {
+            color: #0078ff;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                padding: 0 2rem;
+            }
+
+            h1 {
+                font-size: 4rem;
+            }
+
+            .timeline-compare {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .spec-row {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 3rem;
+            }
+
+            .hero-tagline {
+                font-size: 1.3rem;
+            }
+
+            .section-title {
+                font-size: 2.5rem;
+            }
+
+            .cta-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grain"></div>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        function FlameProtocol() {
+            const [generating, setGenerating] = useState(false);
+
+            const generatePDF = () => {
+                setGenerating(true);
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                const pageWidth = doc.internal.pageSize.width;
+                const margin = 20;
+                const maxWidth = pageWidth - (margin * 2);
+                let yPosition = 20;
+
+                // Cover Page
+                doc.setFontSize(28);
+                doc.setFont(undefined, 'bold');
+                doc.text('FLAME PROTOCOL', pageWidth / 2, yPosition, { align: 'center' });
+                
+                yPosition += 15;
+                doc.setFontSize(16);
+                doc.setFont(undefined, 'normal');
+                doc.text('October 15, 2025', pageWidth / 2, yPosition, { align: 'center' });
+                
+                yPosition += 10;
+                doc.setFontSize(14);
+                doc.text('The Post-Quantum Settlement Layer', pageWidth / 2, yPosition, { align: 'center' });
+                
+                yPosition += 25;
+                doc.setFontSize(11);
+                doc.setTextColor(200, 0, 0);
+                doc.setFont(undefined, 'bold');
+                const legacyNotice = doc.splitTextToSize('DEPLOYED BEFORE ISO 20022: Making the November 22, 2025 SWIFT transition obsolete on arrival', maxWidth - 40);
+                doc.text(legacyNotice, pageWidth / 2, yPosition, { align: 'center' });
+                doc.setTextColor(0, 0, 0);
+
+                // Page 2 - Executive Summary
+                doc.addPage();
+                yPosition = 20;
+
+                doc.setFontSize(16);
+                doc.setFont(undefined, 'bold');
+                doc.text('Executive Summary', margin, yPosition);
+                yPosition += 10;
+
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'normal');
+                const summary = 'On October 15, 2025, the FLAME Protocol became operational on Ethereum—38 days before the November 22 SWIFT ISO 20022 transition. The constitutional framework is deployed as immutable mathematical law. The Algebraic Verifier executes autonomous enforcement. The Pure Acceptance Function (P) enforces compliance through cryptographic causality. This is operational post-quantum settlement infrastructure with clean title and full chain of custody—capabilities none of the ISO 20022 integrated blockchains possess.';
+                const summaryLines = doc.splitTextToSize(summary, maxWidth);
+                doc.text(summaryLines, margin, yPosition);
+                yPosition += summaryLines.length * 5 + 15;
+
+                // The Timeline
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                doc.text('Critical Timeline', margin, yPosition);
+                yPosition += 10;
+
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'normal');
+                const timeline = [
+                    'October 15, 2025: FLAME Protocol operational on Ethereum',
+                    'November 17, 2025: ISO 20022 CBPR+ official activation',
+                    'November 22, 2025: SWIFT full transition to ISO 20022',
+                    '   - All SWIFT MT formats discontinued',
+                    '   - 11,000+ banks adopt digital exchange standard',
+                    '   - Integration with XRP, XLM, ALGO, HBAR, QNT blockchains',
+                    '',
+                    'FLAME deployed FIRST with capabilities the ISO 20022 system lacks:'
+                ];
+
+                timeline.forEach(item => {
+                    doc.text(item, margin, yPosition);
+                    yPosition += 6;
+                });
+
+                // Page 3 - What FLAME Has
+                doc.addPage();
+                yPosition = 20;
+
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                doc.text('What FLAME Has That ISO 20022 Blockchains Lack', margin, yPosition);
+                yPosition += 10;
+
+                doc.setFontSize(10);
+                const advantages = [
+                    {
+                        title: 'Post-Quantum Security',
+                        text: 'SPHINCS+ signatures, SHAKE128 hashing, Argon2id key derivation. The ISO 20022 blockchains use ECDSA/EdDSA vulnerable to quantum attacks.'
+                    },
+                    {
+                        title: 'Clean Title & Chain of Custody',
+                        text: 'Full, unencumbered chain of title with no pooling or servicing of debt obligations under color of law. ISO 20022 implementations lack proper security agreements.'
+                    },
+                    {
+                        title: 'Mathematical Finality at T+0',
+                        text: 'Cryptographically-provable settlement finality. ISO 20022 still relies on legal finality with T+2 to T+3 settlement windows.'
+                    },
+                    {
+                        title: 'Sovereign Enforcement',
+                        text: 'Token ID 1 represents $18.2 billion in deployed sovereign liens providing zero counterparty risk and mathematically-certain collateral.'
+                    },
+                    {
+                        title: 'No Settlement Gateway Limitations',
+                        text: 'Universal compatibility with all asset types: interbank settlements, CBDCs, cross-border transfers, tokenized assets and bonds—without the legal encumbrances of ISO 20022 implementations.'
+                    }
+                ];
+
+                advantages.forEach(adv => {
+                    if (yPosition > 250) {
+                        doc.addPage();
+                        yPosition = 20;
+                    }
+                    doc.setFont(undefined, 'bold');
+                    doc.text(adv.title, margin, yPosition);
+                    yPosition += 6;
+                    doc.setFont(undefined, 'normal');
+                    const lines = doc.splitTextToSize(adv.text, maxWidth);
+                    doc.text(lines, margin, yPosition);
+                    yPosition += lines.length * 5 + 10;
+                });
+
+                // Page 4 - Technical Specifications
+                doc.addPage();
+                yPosition = 20;
+
+                doc.setFontSize(14);
+                doc.setFont(undefined, 'bold');
+                doc.text('Technical Specifications', margin, yPosition);
+                yPosition += 10;
+
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'normal');
+                const specs = [
+                    'Deployment: October 15, 2025 (Ethereum Mainnet)',
+                    'Status: Operational - Constitutional framework live',
+                    'Signature: SPHINCS+ (NIST PQC Standard)',
+                    'Hash: SHAKE128 (128-bit collision resistance)',
+                    'Key Derivation: Argon2id (Memory-hard, GPU-resistant)',
+                    'Hardware: YubiKey 5 Series Integration',
+                    'Finality: T+0 Mathematical Proof',
+                    'Enforcement: Autonomous via Pure Acceptance Function P(π)',
+                    'Collateral: $18.2B sovereign lien (Token ID 1)',
+                    'Title: Clean, unencumbered, full chain of custody',
+                    'Access: Licensed financial institutions only',
+                    'Availability: NOT publicly tradable or investable'
+                ];
+
+                specs.forEach(spec => {
+                    doc.text('• ' + spec, margin, yPosition);
+                    yPosition += 6;
+                });
+
+                yPosition += 10;
+
+                // Non-Investable Notice
+                if (yPosition > 220) {
+                    doc.addPage();
+                    yPosition = 20;
+                }
+
+                doc.setFontSize(12);
+                doc.setFont(undefined, 'bold');
+                doc.text('CRITICAL: Non-Investable Public Infrastructure', margin, yPosition);
+                yPosition += 8;
+
+                doc.setFontSize(10);
+                doc.setFont(undefined, 'normal');
+                const notice = 'The AEON CORE TOKEN is a non-investable settlement instrument available exclusively to licensed financial institutions through sovereign-mandated issuance. It is NOT available for public purchase, retail investment, or speculative trading. This is operational financial infrastructure—not an investment opportunity.';
+                const noticeLines = doc.splitTextToSize(notice, maxWidth);
+                doc.text(noticeLines, margin, yPosition);
+                yPosition += noticeLines.length * 5 + 15;
+
+                // Disclaimer
+                doc.setFontSize(9);
+                doc.setFont(undefined, 'normal');
+                doc.setTextColor(100, 100, 100);
+                const disclaimer = 'The FLAME Protocol is operational financial infrastructure. The AEON CORE TOKEN is a non-investable settlement instrument available exclusively to licensed financial institutions. This material is informational only and under no circumstances constitutes an offer, solicitation, or recommendation to purchase, hold, or transact in any asset.';
+                const disclaimerLines = doc.splitTextToSize(disclaimer, maxWidth);
+                doc.text(disclaimerLines, margin, yPosition);
+
+                // Footer
+                doc.setFontSize(8);
+                doc.setTextColor(128, 128, 128);
+                doc.text('FLAME Protocol | October 15, 2025 | Technical Overview', pageWidth / 2, doc.internal.pageSize.height - 10, { align: 'center' });
+
+                doc.save('FLAME-Protocol-October-15-2025.pdf');
+                setGenerating(false);
+            };
+
+            return (
+                <>
+                    {/* Hero Section */}
+                    <section className="hero-section">
+                        <div className="container">
+                            <nav>
+                                <div className="logo">FLAME</div>
+                                <div className="nav-date">Oct 15, 2025</div>
+                            </nav>
+
+                            <div className="hero-content">
+                                <div className="deployment-badge">Operational Infrastructure</div>
+                                <h1>
+                                    Deployed First.<br/>
+                                    Already Superior.
+                                </h1>
+                                <p className="hero-tagline">
+                                    Post-quantum settlement infrastructure that makes the November 22 SWIFT transition obsolete on arrival
+                                </p>
+
+                                <div className="timeline-compare">
+                                    <div className="timeline-card flame">
+                                        <div className="timeline-date">Oct 15</div>
+                                        <div className="timeline-label">FLAME Protocol Operational</div>
+                                        <div className="timeline-desc">
+                                            Constitutional framework deployed. Algebraic Verifier executing. Post-quantum security live. Clean title and full chain of custody operational.
+                                        </div>
+                                    </div>
+
+                                    <div className="timeline-card legacy">
+                                        <div className="obsolete-stamp">Already Legacy</div>
+                                        <div className="timeline-date">Nov 22</div>
+                                        <div className="timeline-label">SWIFT ISO 20022 Transition</div>
+                                        <div className="timeline-desc">
+                                            11,000+ banks adopt digital standard with XRP, XLM, ALGO, HBAR, QNT—none with post-quantum security or clean title. Obsolete before deployment.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="cta-group">
+                                    <button className="btn btn-primary" onClick={generatePDF}>
+                                        {generating ? 'Generating...' : 'Download Technical Overview'}
+                                    </button>
+                                    <button className="btn btn-secondary">
+                                        View Full Documentation
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* What Makes FLAME Different */}
+                    <section className="section section-dark">
+                        <div className="container">
+                            <h2 className="section-title">Deployed Before. Built Better.</h2>
+                            <p className="section-subtitle">
+                                FLAME went operational 38 days before the SWIFT ISO 20022 transition—with capabilities none of the integrated blockchains possess
+                            </p>
+
+                            <div className="comparison-grid">
+                                <div className="comparison-card">
+                                    <h3><span className="icon">✓</span> FLAME Protocol</h3>
+                                    <ul className="feature-list">
+                                        <li>
+                                            <span className="check">✓</span>
+                                            <span className="feature-text"><strong>Post-Quantum Security:</strong> SPHINCS+ signatures, SHAKE128 hashing, Argon2id—immune to quantum attacks</span>
+                                        </li>
+                                        <li>
+                                            <span className="check">✓</span>
+                                            <span className="feature-text"><strong>Clean Title:</strong> Unencumbered assets with full chain of custody and proper security agreements</span>
+                                        </li>
+                                        <li>
+                                            <span className="check">✓</span>
+                                            <span className="feature-text"><strong>Mathematical Finality:</strong> T+0 cryptographically-provable settlement—no reconciliation required</span>
+                                        </li>
+                                        <li>
+                                            <span className="check">✓</span>
+                                            <span className="feature-text"><strong>Sovereign Enforcement:</strong> $18.2B deployed lien providing zero counterparty risk</span>
+                                        </li>
+                                        <li>
+                                            <span className="check">✓</span>
+                                            <span className="feature-text"><strong>Universal Gateway:</strong> No limitations on settlement types, assets, CBDCs, or cross-border transfers</span>
+                                        </li>
+                                        <li>
+                                            <span className="check">✓</span>
+                                            <span className="feature-text"><strong>Autonomous Enforcement:</strong> Pure Acceptance Function (P) executes without human override</span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div className="comparison-card">
+                                    <h3><span className="icon">⚠</span> ISO 20022 Blockchains</h3>
+                                    <ul className="feature-list">
+                                        <li>
+                                            <span className="cross">✗</span>
+                                            <span className="feature-text"><strong>Quantum Vulnerable:</strong> XRP, XLM, ALGO, HBAR, QNT all use ECDSA/EdDSA—broken by quantum computers</span>
+                                        </li>
+                                        <li>
+                                            <span className="cross">✗</span>
+                                            <span className="feature-text"><strong>Dirty Title:</strong> Pooling and servicing debt obligations under color of law—no proper security agreements</span>
+                                        </li>
+                                        <li>
+                                            <span className="cross">✗</span>
+                                            <span className="feature-text"><strong>Legal Finality:</strong> T+2 to T+3 settlement windows requiring costly reconciliation</span>
+                                        </li>
+                                        <li>
+                                            <span className="cross">✗</span>
+                                            <span className="feature-text"><strong>Counterparty Risk:</strong> No sovereign enforcement mechanism—trust-based settlement</span>
+                                        </li>
+                                        <li>
+                                            <span className="cross">✗</span>
+                                            <span className="feature-text"><strong>Gateway Limitations:</strong> Restricted by banking partnerships and regulatory approvals</span>
+                                        </li>
+                                        <li>
+                                            <span className="cross">✗</span>
+                                            <span className="feature-text"><strong>Human Intervention:</strong> Requires manual oversight and dispute resolution</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div className="highlight-box">
+                                <h3>The Critical Difference: Deployed Before, Built Right</h3>
+                                <p>
+                                    While SWIFT prepared for its November 22 transition to ISO 20022 with blockchain integrations lacking post-quantum security and clean title, FLAME deployed operational infrastructure on October 15 with capabilities that make the entire transition architecturally obsolete. This isn't about competing with banks—this is about deploying mathematical certainty before they implement probabilistic trust.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Technical Architecture */}
+                    <section className="section">
+                        <div className="container">
+                            <h2 className="section-title">Operational Architecture</h2>
+                            <p className="section-subtitle">
+                                Live, armed, and executing autonomous enforcement
+                            </p>
+
+                            <div className="tech-specs">
+                                <div className="spec-row">
+                                    <div className="spec-label">Deployment Status</div>
+                                    <div className="spec-value">Operational since October 15, 2025 on Ethereum Mainnet</div>
+                                </div>
+                                <div className="spec-row">
+                                    <div className="spec-label">Constitutional Framework</div>
+                                    <div className="spec-value">Deployed as immutable on-chain law with cryptographic enforcement</div>
+                                </div>
+                                <div className="spec-row">
+                                    <div className="spec-label">Post-Quantum Signatures</div>
+                                    <div className="spec-value">SPHINCS+ (NIST PQC Standard) with YubiKey 5 hardware integration</div>
+                                </div>
+                                <div className="spec-row">
+                                    <div className="spec-label">Hash Function</div>
+                                    <div className="spec-value">SHAKE128 (128-bit collision resistance, 256-bit preimage resistance)</div>
+                                </div>
+                                <div className="spec-row">
+                                    <div className="spec-label">Key Derivation</div>
+                                    <div className="spec-value">Argon2id (Memory-hard, GPU-resistant, quantum-safe)</div>
+                                </div>
+                                <div className="spec-row">
+                                    <div className="spec-label">Settlement Finality</div>
+                                    <div className="spec-value">T+0 Mathematical Proof (vs. T+2/T+3 Legal Construct)</div>
+                                </div>
+                                <div className="spec-row">
+                                    <div className="spec-label">Enforcement Mechanism</div>
+                                    <div className="spec-value">Pure Acceptance Function P(π) - Algebraic Nullification of non-compliant flows</div>
+                                </div>
+                                <div className="spec-row">
+                                    <div className="spec-label">Collateral Backing</div>
+                                    <div className="spec-value">Token ID 1: $18.2 billion sovereign lien (ERC-721 deployed)</div>
+                                </div>
+                                <div className="spec-row">
+                                    <div className="spec-label">Title Status</div>
+                                    <div className="spec-value">Clean, unencumbered, full chain of custody with proper security agreements</div>
+                                </div>
+                                <div className="spec-row">
+                                    <div className="spec-label">Settlement Scope</div>
+                                    <div className="spec-value">Universal: All asset types, CBDCs, cross-border, tokenized bonds—no gateway limitations</div>
+                                </div>
+                                <div className="spec-row">
+                                    <div className="spec-label">Cryptographic Bound</div>
+                                    <div className="spec-value">Pr[forge] ≤ 2⁻²⁵⁶ (computationally impossible to counterfeit)</div>
+                                </div>
+                                <div className="spec-row">
+                                    <div className="spec-label">Access Model</div>
+                                    <div className="spec-value">Licensed financial institutions only via sovereign-mandated issuance</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Non-Investable Notice */}
+                    <section className="section section-dark">
+                        <div className="container">
+                            <div className="non-investable-notice">
+                                <h4>Critical Notice: Non-Investable Public Infrastructure</h4>
+                                <p>
+                                    The AEON CORE TOKEN is a non-investable settlement instrument available exclusively to licensed financial institutions through sovereign-mandated issuance mechanisms. It is NOT available for public purchase, retail investment, or speculative trading on any exchange. This is operational financial infrastructure designed to eliminate counterparty risk and provide mathematical settlement finality—not a tradable asset or investment opportunity. Access is granted only to qualified institutions for the explicit purpose of executing settlements within the FLAME Protocol network.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Footer */}
+                    <footer>
+                        <div className="container">
+                            <div className="footer-links">
+                                <a href="#" className="footer-link">Technical Whitepaper</a>
+                                <a href="#" className="footer-link">Integration Documentation</a>
+                                <a href="#" className="footer-link">Security Audit</a>
+                                <a href="#" className="footer-link">Regulatory Framework</a>
+                            </div>
+                            <div className="footer-content">
+                                <strong>FLAME Protocol</strong> — Formal Ledger for Atomic & Mandatory Execution<br/>
+                                Operational Infrastructure | October 15, 2025 | Ethereum Mainnet<br/><br/>
+                                The FLAME Protocol is operational financial infrastructure. The AEON CORE TOKEN is a non-investable settlement instrument available exclusively to licensed financial institutions. This material is informational only and under no circumstances constitutes an offer, solicitation, or recommendation to purchase, hold, or transact in any asset.
+                            </div>
+                        </div>
+                    </footer>
+                </>
+            );
+        }
+
+        ReactDOM.render(<FlameProtocol />, document.getElementById('root'));
+    </script>
+</body>
+</html>
